@@ -5,11 +5,11 @@ RUN apt-get update && apt-get install -y \
     libsm6 libxext6 libxrender-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install uv flask --no-cache-dir
+RUN pip install uv --no-cache-dir
 
 WORKDIR /app
 COPY ViMax/ .
-RUN uv sync --no-dev
+RUN uv add flask && uv sync --no-dev
 
 COPY app.py .
 COPY vimax_ui.html .
