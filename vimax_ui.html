@@ -657,13 +657,13 @@ async function checkConnection() {
   } catch {}
   connected = false;
   document.getElementById('statusDot').classList.remove('connected');
-  document.getElementById('statusText').textContent = '未连接';
+  
   // connectPrompt disabled on Railway
   return false;
 }
 
-setInterval(checkConnection, 3000);
-checkConnection();
+// setInterval disabled
+// checkConnection disabled
 
 // Step detection
 const stepPatterns = {
