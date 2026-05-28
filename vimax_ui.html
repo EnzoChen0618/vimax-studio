@@ -658,7 +658,7 @@ async function checkConnection() {
   connected = false;
   document.getElementById('statusDot').classList.remove('connected');
   document.getElementById('statusText').textContent = '未连接';
-  document.getElementById('connectPrompt').style.display = 'block';
+  // connectPrompt disabled on Railway
   return false;
 }
 
