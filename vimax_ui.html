@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViMax Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: #2a2a40;
+    --accent: #7c6aff;
+    --accent2: #ff6a9e;
+    --accent3: #6affda;
+    --text: #e8e8f0;
+    --muted: #6a6a88;
+    --success: #4fffb0;
+    --error: #ff5c5c;
+    --warn: #ffb84d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 10% 20%, rgba(124,106,255,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 90% 80%, rgba(255,106,158,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(106,255,218,0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .logo-mark {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 0 24px rgba(124,106,255,0.4);
+  }
+
+  .logo-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--text), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-text p {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+
+  .status-pill {
+    margin-left: auto;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--error);
+    animation: pulse 2s infinite;
+  }
+
+  .status-dot.connected { background: var(--success); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Main layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+  }
+
+  .panel-icon {
+    font-size: 16px;
+  }
+
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--text);
+  }
+
+  .panel-body { padding: 20px; }
+
+  /* Form */
+  .field { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    line-height: 1.6;
+  }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,255,0.12);
+  }
+
+  textarea { min-height: 100px; }
+
+  .style-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active {
+    background: rgba(124,106,255,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Generate button */
+  .btn-generate {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #9b6aff);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .btn-generate:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(124,106,255,0.4);
+  }
+
+  .btn-generate:active:not(:disabled) { transform: translateY(0); }
+
+  .btn-generate:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-generate .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Right panel - output */
+  .right-panel { display: flex; flex-direction: column; gap: 24px; }
+
+  /* Progress */
+  .progress-panel { display: none; }
+  .progress-panel.visible { display: block; }
+
+  .log-box {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.7;
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+  }
+
+  .log-line {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 2px 0;
+  }
+
+  .log-line .ts {
+    color: var(--muted);
+    flex-shrink: 0;
+    font-size: 10px;
+    padding-top: 2px;
+  }
+
+  .log-line .msg { flex: 1; }
+  .log-line.success .msg { color: var(--success); }
+  .log-line.error .msg { color: var(--error); }
+  .log-line.warn .msg { color: var(--warn); }
+  .log-line.info .msg { color: var(--accent3); }
+
+  /* Steps */
+  .steps {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .step {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+
+  .step.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(124,106,255,0.1);
+    animation: stepPulse 1.5s ease-in-out infinite;
+  }
+
+  .step.done {
+    border-color: var(--success);
+    color: var(--success);
+    background: rgba(79,255,176,0.08);
+  }
+
+  @keyframes stepPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(124,106,255,0.3); }
+    50% { box-shadow: 0 0 0 4px rgba(124,106,255,0); }
+  }
+
+  /* Media gallery */
+  .gallery-panel { display: none; }
+  .gallery-panel.visible { display: block; }
+
+  .tab-bar {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    background: var(--bg);
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .tab.active {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .media-item {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg);
+    aspect-ratio: 16/9;
+    position: relative;
+  }
+
+  .media-item:hover {
+    border-color: var(--accent);
+    transform: scale(1.02);
+    box-shadow: 0 4px 16px rgba(124,106,255,0.2);
+  }
+
+  .media-item img, .media-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media-item .play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.4);
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-size: 28px;
+  }
+
+  .media-item:hover .play-overlay { opacity: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .empty-state .icon { font-size: 32px; margin-bottom: 10px; }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox-inner {
+    max-width: 90vw;
+    max-height: 90vh;
+    position: relative;
+  }
+
+  .lightbox-inner img, .lightbox-inner video {
+    max-width: 100%;
+    max-height: 85vh;
+    border-radius: 12px;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* Server connect prompt */
+  .connect-prompt {
+    background: rgba(255,106,158,0.08);
+    border: 1px solid rgba(255,106,158,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--accent2);
+    margin-bottom: 16px;
+    line-height: 1.7;
+  }
+
+  .connect-prompt code {
+    background: rgba(255,255,255,0.08);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo-mark">Vi</div>
+    <div class="logo-text">
+      <h1>ViMax Studio</h1>
+      <p>AI VIDEO GENERATION · LOCAL</p>
+    </div>
+    <div class="status-pill">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">未连接</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Left: Input panel -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-icon">✍️</span>
+          <span class="panel-title">创意输入</span>
+        </div>
+        <div class="panel-body">
+          <div id="connectPrompt" class="connect-prompt">
+            ⚠️ 需要先启动本地服务器：<br>
+            <code>cd ~/ViMax && python ../vimax_server.py</code>
+          </div>
+
+          <div class="field">
+            <label>你的创意 / Idea</label>
+            <textarea id="idea" placeholder="描述你想生成的视频内容...
+
+例如：一个穿着复古西装的侦探在雨夜的上海街头追踪线索，霓虹灯在湿漉漉的地面上倒映出五彩光芒。" rows="5"></textarea>
+          </div>
+
+          <div class="field">
+            <label>创作要求 / Requirements</label>
+            <textarea id="requirement" placeholder="例如：不超过3个场景，每个场景5个镜头，适合成年观众。" rows="3"></textarea>
+          </div>
+
+          <div class="field">
+            <label>视觉风格 / Style</label>
+            <input type="text" id="styleInput" placeholder="输入风格或点击下方选项">
+            <div class="style-chips">
+              <div class="chip" data-style="Realistic">写实</div>
+              <div class="chip" data-style="Cinematic, film grain">电影感</div>
+              <div class="chip active" data-style="Anime Style">动漫</div>
+              <div class="chip" data-style="Cartoon">卡通</div>
+              <div class="chip" data-style="Cyberpunk neon">赛博朋克</div>
+              <div class="chip" data-style="Vintage 1970s film">复古</div>
+              <div class="chip" data-style="Watercolor illustration">水彩插画</div>
+              <div class="chip" data-style="Dark fantasy">暗黑奇幻</div>
+            </div>
+          </div>
+
+          <button class="btn-generate" id="generateBtn" onclick="startGeneration()">
+            生成视频
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Output panel -->
+    <div class="right-panel">
+
+      <!-- Progress panel -->
+      <div class="panel progress-panel" id="progressPanel">
+        <div class="panel-header">
+          <span class="panel-icon">⚡</span>
+          <span class="panel-title">生成进度</span>
+          <span id="jobIdLabel" style="margin-left:auto;font-size:11px;color:var(--muted)"></span>
+        </div>
+        <div class="panel-body">
+          <div class="steps" id="stepsRow">
+            <div class="step" id="step-story">📝 故事生成</div>
+            <div class="step" id="step-character">👤 角色创建</div>
+            <div class="step" id="step-script">🎬 剧本编写</div>
+            <div class="step" id="step-storyboard">🎨 分镜设计</div>
+            <div class="step" id="step-images">🖼 图像生成</div>
+            <div class="step" id="step-video">🎥 视频合成</div>
+          </div>
+          <div class="log-box" id="logBox"></div>
+        </div>
+      </div>
+
+      <!-- Gallery panel -->
+      <div class="panel gallery-panel" id="galleryPanel">
+        <div class="panel-header">
+          <span class="panel-icon">🎞</span>
+          <span class="panel-title">生成结果</span>
+        </div>
+        <div class="panel-body">
+          <div class="tab-bar">
+            <button class="tab active" onclick="switchTab('videos')">🎥 视频</button>
+            <button class="tab" onclick="switchTab('images')">🖼 图像</button>
+          </div>
+          <div class="tab-content active" id="tab-videos">
+            <div id="videoGrid" class="media-grid">
+              <div class="empty-state"><div class="icon">🎬</div>视频生成后显示在这里</div>
+            </div>
+          </div>
+          <div class="tab-content" id="tab-images">
+            <div id="imageGrid" class="media-grid">
+              <div class="empty-state"><div class="icon">🖼</div>图像生成后显示在这里</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state when nothing running -->
+      <div id="emptyState" style="text-align:center;padding:60px 20px;color:var(--muted)">
+        <div style="font-size:48px;margin-bottom:16px">🎬</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px">准备好开始创作了吗？</div>
+        <div style="font-size:13px;line-height:1.8">
+          在左侧输入你的创意<br>ViMax 会自动完成剧本、分镜、图像和视频生成
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <div id="lightboxContent"></div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8765';
+let currentJobId = null;
+let pollInterval = null;
+let connected = false;
+let knownImages = new Set();
+let knownVideos = new Set();
+
+// Init style chips
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    document.getElementById('styleInput').value = chip.dataset.style;
+  });
+});
+
+document.getElementById('styleInput').value = 'Anime Style';
+
+// Check server connection
+async function checkConnection() {
+  try {
+    const r = await fetch(`${API}/jobs`, { signal: AbortSignal.timeout(2000) });
+    if (r.ok) {
+      if (!connected) {
+        connected = true;
+        document.getElementById('statusDot').classList.add('connected');
+        document.getElementById('statusText').textContent = '已连接';
+        document.getElementById('connectPrompt').style.display = 'none';
+      }
+      return true;
+    }
+  } catch {}
+  connected = false;
+  document.getElementById('statusDot').classList.remove('connected');
+  document.getElementById('statusText').textContent = '未连接';
+  document.getElementById('connectPrompt').style.display = 'block';
+  return false;
+}
+
+setInterval(checkConnection, 3000);
+checkConnection();
+
+// Step detection
+const stepPatterns = {
+  'step-story':      ['Developing story', 'Developed story', 'Loaded story'],
+  'step-character':  ['Extracted', 'character', 'portrait', 'Loaded'],
+  'step-script':     ['Writing script', 'Written script'],
+  'step-storyboard': ['Designing storyboard', 'Designed storyboard', 'Decomposed visual'],
+  'step-images':     ['Generating image', 'Generated image', 'generate_single_image', 'image'],
+  'step-video':      ['video', 'Video', 'mp4', 'concatenat', 'final'],
+};
+
+function updateSteps(logs) {
+  const allLogs = logs.join(' ');
+  Object.entries(stepPatterns).forEach(([stepId, patterns]) => {
+    const el = document.getElementById(stepId);
+    if (!el) return;
+    const matched = patterns.some(p => allLogs.includes(p));
+    if (matched) {
+      el.classList.add('done');
+      el.classList.remove('active');
+    }
+  });
+  // Set current active step
+  const stepOrder = ['step-story','step-character','step-script','step-storyboard','step-images','step-video'];
+  let lastDone = -1;
+  stepOrder.forEach((id, i) => {
+    if (document.getElementById(id)?.classList.contains('done')) lastDone = i;
+  });
+  if (lastDone < stepOrder.length - 1) {
+    const nextId = stepOrder[lastDone + 1];
+    const el = document.getElementById(nextId);
+    if (el && !el.classList.contains('done')) {
+      el.classList.add('active');
+    }
+  }
+}
+
+function classifyLog(line) {
+  if (line.includes('✅') || line.includes('☑️') || line.includes('Completed') || line.includes('Loaded')) return 'success';
+  if (line.includes('ERROR') || line.includes('Traceback') || line.includes('Error')) return 'error';
+  if (line.includes('WARNING') || line.includes('Retrying')) return 'warn';
+  if (line.includes('🧠') || line.includes('🚀') || line.includes('🔍')) return 'info';
+  return '';
+}
+
+function appendLogs(logs) {
+  const box = document.getElementById('logBox');
+  const currentCount = box.querySelectorAll('.log-line').length;
+  const newLogs = logs.slice(currentCount);
+  newLogs.forEach(line => {
+    const div = document.createElement('div');
+    div.className = `log-line ${classifyLog(line)}`;
+    const now = new Date();
+    const ts = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+    div.innerHTML = `<span class="ts">${ts}</span><span class="msg">${escapeHtml(line)}</span>`;
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updateMedia(images, videos) {
+  // Images
+  const newImages = images.filter(f => !knownImages.has(f));
+  if (newImages.length > 0) {
+    const grid = document.getElementById('imageGrid');
+    if (grid.querySelector('.empty-state')) grid.innerHTML = '';
+    newImages.forEach(path => {
+      knownImages.add(path);
+      const item = document.createElement('div');
+      item.className = 'media-item';
+      item.innerHTML = `<img src="${API}/file?path=${encodeURIComponent(path)}" loading="lazy">`;
+      item.onclick = () => openLightbox('image', `${API}/file?path=${encodeURIComponent(path)}`);
+      grid.appendChild(item);
+    });
+    document.getElementById('galleryPanel').classList.add('visible');
+  }
+
+  // Videos
+  const newVideos = videos.filter(f => !knownVideos.has(f));
+  if (newVideos.length > 0) {
+    const grid = document.getElementById('videoGrid');
+    if (grid.querySelector('.empty-state')) grid.innerHTML = '';
+    newVideos.forEach(path => {
+      knownVideos.add(path);
+      const item = document.createElement('div');
+      item.className = 'media-item';
+      const url = `${API}/file?path=${encodeURIComponent(path)}`;
+      item.innerHTML = `<video src="${url}" muted></video><div class="play-overlay">▶</div>`;
+      item.onclick = () => openLightbox('video', url);
+      grid.appendChild(item);
+    });
+    document.getElementById('galleryPanel').classList.add('visible');
+    // Auto-switch to videos tab
+    switchTab('videos');
+  }
+}
+
+async function startGeneration() {
+  if (!(await checkConnection())) {
+    alert('请先在终端运行：cd ~/ViMax && python ../vimax_server.py');
+    return;
+  }
+
+  const idea = document.getElementById('idea').value.trim();
+  if (!idea) { alert('请输入创意内容'); return; }
+
+  const requirement = document.getElementById('requirement').value.trim();
+  const style = document.getElementById('styleInput').value.trim() || 'Realistic';
+
+  // Reset state
+  clearInterval(pollInterval);
+  knownImages = new Set();
+  knownVideos = new Set();
+  document.getElementById('logBox').innerHTML = '';
+  document.getElementById('videoGrid').innerHTML = '<div class="empty-state"><div class="icon">🎬</div>视频生成后显示在这里</div>';
+  document.getElementById('imageGrid').innerHTML = '<div class="empty-state"><div class="icon">🖼</div>图像生成后显示在这里</div>';
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active','done'));
+  document.getElementById('step-story').classList.add('active');
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>生成中...';
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('progressPanel').classList.add('visible');
+  document.getElementById('galleryPanel').classList.remove('visible');
+
+  try {
+    const resp = await fetch(`${API}/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idea, requirement, style })
+    });
+    const data = await resp.json();
+    currentJobId = data.job_id;
+    document.getElementById('jobIdLabel').textContent = `#${currentJobId}`;
+
+    pollInterval = setInterval(pollJob, 2000);
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = '生成视频';
+    alert('启动失败，请检查服务器是否运行');
+  }
+}
+
+async function pollJob() {
+  if (!currentJobId) return;
+  try {
+    const r = await fetch(`${API}/status?job_id=${currentJobId}`);
+    const data = await r.json();
+
+    appendLogs(data.logs || []);
+    updateSteps(data.logs || []);
+    updateMedia(data.images || [], data.videos || []);
+
+    if (data.status === 'done' || data.status === 'error') {
+      clearInterval(pollInterval);
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = false;
+      btn.innerHTML = '重新生成';
+
+      if (data.status === 'done') {
+        document.querySelectorAll('.step').forEach(s => { s.classList.add('done'); s.classList.remove('active'); });
+        appendLogs(['✅ 全部完成！']);
+      } else {
+        appendLogs(['❌ 生成过程中发生错误，请查看上方日志']);
+      }
+    }
+  } catch {}
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+}
+
+function openLightbox(type, url) {
+  const box = document.getElementById('lightboxContent');
+  if (type === 'image') {
+    box.innerHTML = `<img src="${url}">`;
+  } else {
+    box.innerHTML = `<video src="${url}" controls autoplay style="max-width:80vw;max-height:80vh;border-radius:12px"></video>`;
+  }
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightboxContent').innerHTML = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox();
+});
+</script>
+</body>
+</html>
