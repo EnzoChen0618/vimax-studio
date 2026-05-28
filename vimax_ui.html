@@ -515,7 +515,7 @@
           <span class="panel-title">创意输入</span>
         </div>
         <div class="panel-body">
-          <div id="connectPrompt" class="connect-prompt">
+          <div id="connectPrompt" class="connect-prompt" style="display:none">
             ⚠️ 需要先启动本地服务器：<br>
             <code>cd ~/ViMax && python ../vimax_server.py</code>
           </div>
@@ -623,7 +623,7 @@
 </div>
 
 <script>
-const API = 'http://localhost:8765';
+const API = '';
 let currentJobId = null;
 let pollInterval = null;
 let connected = false;
@@ -738,8 +738,8 @@ function updateMedia(images, videos) {
       knownImages.add(path);
       const item = document.createElement('div');
       item.className = 'media-item';
-      item.innerHTML = `<img src="${API}/file?path=${encodeURIComponent(path)}" loading="lazy">`;
-      item.onclick = () => openLightbox('image', `${API}/file?path=${encodeURIComponent(path)}`);
+      item.innerHTML = `<img src="/api/file?path=${encodeURIComponent(path)}" loading="lazy">`;
+      item.onclick = () => openLightbox('image', `/api/file?path=${encodeURIComponent(path)}`);
       grid.appendChild(item);
     });
     document.getElementById('galleryPanel').classList.add('visible');
@@ -754,7 +754,7 @@ function updateMedia(images, videos) {
       knownVideos.add(path);
       const item = document.createElement('div');
       item.className = 'media-item';
-      const url = `${API}/file?path=${encodeURIComponent(path)}`;
+      const url = `/api/file?path=${encodeURIComponent(path)}`;
       item.innerHTML = `<video src="${url}" muted></video><div class="play-overlay">▶</div>`;
       item.onclick = () => openLightbox('video', url);
       grid.appendChild(item);
