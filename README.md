@@ -187,6 +187,14 @@ CLI pipeline 使用 `ViMax/configs/*.yaml` 中的 `api_key` 字段。
 - 中文说明：[`ViMax/README_ZH.md`](ViMax/README_ZH.md)
 - 社群信息：[`ViMax/Communication.md`](ViMax/Communication.md)
 
+## 项目参考与版权说明
+
+本仓库参考并基于开源项目 [HKUDS/ViMax](https://github.com/HKUDS/ViMax) 进行整理与扩展，保留原项目的目录结构、核心 pipeline、智能体设计和 MIT License 版权声明。
+
+原始 ViMax 项目及其相关代码、文档、图片、演示素材等版权归原作者和贡献者所有。本仓库中的二次整理、Web Studio 封装、部署配置和 README 补充内容由本仓库维护者及贡献者维护。
+
+如果你复用、修改或分发本项目，请遵守 MIT License，并保留原始版权声明和许可文本。
+
 ## License
 
-本项目使用 MIT License，详见 [`ViMax/LICENSE`](ViMax/LICENSE)。
+本项目使用 MIT License，详见 [`LICENSE`](LICENSE) 和 [`ViMax/LICENSE`](ViMax/LICENSE)。
